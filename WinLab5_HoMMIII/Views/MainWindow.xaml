@@ -1,0 +1,217 @@
+﻿<Window x:Class="WinLab5_HoMMIII.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:WinLab5_HoMMIII.ViewModels"
+        xmlns:converters="clr-namespace:WinLab5_HoMMIII.Converters"
+        xmlns:gif="http://wpfanimatedgif.codeplex.com"
+        mc:Ignorable="d"
+        Title="{Binding Title}" WindowState="Maximized" ResizeMode="CanResize">
+    <Window.Resources>
+        <converters:TileToPixelConverter x:Key="TileToPixel" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <converters:InvertedBoolToVisibilityConverter x:Key="InvertedBoolToVisibilityConverter" />
+        <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <converters:BoolToColorConverter x:Key="BoolToColorConverter"/>
+
+    </Window.Resources>
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+    <Grid>
+        <!-- Поле боя -->
+        <Viewbox  DataContext="{Binding BattleViewModel}">
+            <StackPanel Visibility="{Binding IsInBattle, Converter={StaticResource BoolToVisibilityConverter}}"
+                 Margin="0,0,0,40">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Порядок боя -->
+                    <StackPanel Grid.Column="0" Background="Beige" Margin="5">
+                        <TextBlock Text="Порядок хода" FontWeight="Bold" Margin="10" />
+                        <ItemsControl ItemsSource="{Binding InitiativeOrder}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" Margin="5" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{Binding SelectedUnit.Name}" FontSize="16" FontWeight="Bold" Margin="10" />
+                        <Button Content="Переместиться на клетку" Command="{Binding MoveUnitCommand}" 
+                        Visibility="{Binding SelectedUnit, Converter={StaticResource NullToVisibilityConverter}}" Margin="5" />
+                        <Button Content="{Binding SelectedEnemy.Name}" 
+                        ContentStringFormat="Атаковать {0}а" Command="{Binding AttackCommand}" CommandParameter="{Binding SelectedEnemy}" 
+                        Visibility="{Binding SelectedUnit, Converter={StaticResource NullToVisibilityConverter}}" Margin="5" />
+                        <Button Content="Закончить ход" Command="{Binding NextTurnCommand}" 
+                        Visibility="{Binding SelectedUnit, Converter={StaticResource NullToVisibilityConverter}}" Margin="5" />
+                        <Button Content="win" Command="{Binding win}" Margin="5" />
+                        <Button Content="lose" Command="{Binding lose}" Margin="5" />
+                    </StackPanel>
+
+                    <!-- Поле битвы -->
+                    <Grid Grid.Column="1">
+                        <Image Source="pack://application:,,,/Resources/Images/battleMap.png"
+                       Stretch="Fill" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
+                        <ItemsControl ItemsSource="{Binding BattleField.FlattenedCells}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Rows="{Binding BattleField.Height}" Columns="{Binding BattleField.Width}">
+                                        <UniformGrid.RenderTransform>
+                                            <TranslateTransform Y="85" />
+                                        </UniformGrid.RenderTransform>
+                                    </UniformGrid>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{Binding IsSelected, Converter={StaticResource BoolToColorConverter}}"
+                                    BorderThickness="1" Width="50" Height="50"
+                                    Background="Transparent">
+                                        <Border.InputBindings>
+                                            <MouseBinding Gesture="LeftClick"
+                                                  Command="{Binding DataContext.TileClickCommand, RelativeSource={RelativeSource AncestorType=Viewbox}}"
+                                                  CommandParameter="{Binding}" />
+                                        </Border.InputBindings>
+                                        <Border.ToolTip>
+                                            <ToolTip>
+                                                <StackPanel>
+                                                    <TextBlock Text="Имя: " FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Occupant.Name}" />
+                                                    <TextBlock Text="Здоровье: " FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Occupant.Health}" />
+                                                    <TextBlock Text="Урон: " FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Occupant.Damage}" />
+                                                    <TextBlock Text="Защита: " FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Occupant.Defense}" />
+                                                    <TextBlock Text="Дальность атаки: " FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Occupant.Range}" />
+                                                    <TextBlock Text="Очки перемещения: " FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Occupant.MovementPoints}" />
+                                                </StackPanel>
+                                            </ToolTip>
+                                        </Border.ToolTip>
+                                        <Canvas Width="150" Height="300">
+                                            <Image Source="{Binding Occupant.UnitImage}" 
+                                                    Width="75" Height="150" Canvas.Left="0" Canvas.Top="-100">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Occupant.ImageEffect}" Value="White">
+                                                                <Setter Property="Opacity" Value="0.5" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding Occupant.ImageEffect}" Value="Red">
+                                                                <Setter Property="Effect">
+                                                                    <Setter.Value>
+                                                                        <DropShadowEffect Color="Red" ShadowDepth="0" BlurRadius="10" />
+                                                                    </Setter.Value>
+                                                                </Setter>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                        </Canvas>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                </Grid>
+            </StackPanel>
+        </Viewbox>
+
+        <!--GlobalMap-->
+        <Image gif:ImageBehavior.AnimatedSource="pack://application:,,,/Resources/Images/backgroung.gif"
+               Stretch="Fill" 
+               Visibility="{Binding BattleViewModel.IsInBattle, Converter={StaticResource InvertedBoolToVisibilityConverter}}" />
+        <DockPanel LastChildFill="True">
+            <!-- Test Button !-->
+            <Button Content="Next Turn" DockPanel.Dock="Bottom" Height="40" Command="{Binding NextTurnCommand}" />
+            <!-- Панель ресурсов -->
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Background="LightGray" Height="40"     
+                        Visibility="{Binding BattleViewModel.IsInBattle, Converter={StaticResource InvertedBoolToVisibilityConverter}}">
+
+                <TextBlock Text="Gold: " VerticalAlignment="Center" Margin="10,0"/>
+                <TextBlock Text="{Binding PlayerGold}" VerticalAlignment="Center" />
+
+                <TextBlock Text="Wood: " VerticalAlignment="Center" Margin="10,0"/>
+                <TextBlock Text="{Binding PlayerWood}" VerticalAlignment="Center" />
+
+                <TextBlock Text="Ore: " VerticalAlignment="Center" Margin="10,0"/>
+                <TextBlock Text="{Binding PlayerOre}" VerticalAlignment="Center" />
+
+                <Button Content="Save game" HorizontalAlignment ="Right" Height="40" Command="{Binding SaveGameCommand}" Margin="1215, 0, 0 ,0"/>
+                <Button Content="Exit to menu" Height="40" Command="{Binding ExitToMenuCommand}" Margin="0,0,0,0"/>
+            </StackPanel>
+
+            <!-- Панель героя -->
+            <StackPanel Orientation="Vertical" DockPanel.Dock="Left" Background="Beige" Width="200"
+                        Visibility="{Binding BattleViewModel.IsInBattle, Converter={StaticResource InvertedBoolToVisibilityConverter}}">
+                <TextBlock Text="Hero" FontSize="16" FontWeight="Bold" Margin="10"/>
+                <TextBlock Text="Name: " Margin="10,0"/>
+                <TextBlock Text="{Binding Hero.Name}" Margin="20,0"/>
+                <TextBlock Text="Level: " Margin="10,0"/>
+                <TextBlock Text="{Binding Hero.Level}" Margin="20,0"/>
+                <TextBlock Text="Health: " Margin="10,0"/>
+                <TextBlock Text="{Binding Hero.Health}" Margin="20,0"/>
+                <TextBlock Text="Movement: " Margin="10,0"/>
+                <TextBlock Text="{Binding Hero.MovementPoints}" Margin="20,0"/>
+                <TextBlock Text="Experience: " Margin="10,0"/>
+                <TextBlock Text="{Binding Hero.Experience}" Margin="20,0"/>
+            </StackPanel>
+
+            <!-- Карта -->
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                          Visibility="{Binding BattleViewModel.IsInBattle, Converter={StaticResource InvertedBoolToVisibilityConverter}}">
+                <Canvas x:Name="MapCanvas" Width="{Binding MapWidth}" Height="{Binding MapHeight}">
+
+                    <Image Source="pack://application:,,,/Resources/Images/globalMap.png"
+               Stretch="UniformToFill"
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch"
+               Width="{Binding MapWidth}"
+               Height="{Binding MapHeight}" />
+
+                    <ItemsControl ItemsSource="{Binding TileViewModels}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="{Binding HighlightBorderBrush}" 
+                    BorderThickness="0" Width="40" Height="40"> <!--Тут клеточки вернуть-->
+                                    <Border.InputBindings>
+                                        <MouseBinding Gesture="LeftClick"
+                                  Command="{Binding DataContext.TileClickCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                  CommandParameter="{Binding}" />
+                                    </Border.InputBindings>
+
+                                    <Border.RenderTransform>
+                                        <TranslateTransform X="{Binding X, Converter={StaticResource TileToPixel}}"
+                                        Y="{Binding Y, Converter={StaticResource TileToPixel}}" />
+                                    </Border.RenderTransform>
+                                    <Grid Width="40" Height="40">
+                                        <Rectangle Fill="Transparent" Width="40" Height="40" />
+                                        <Image Source="{Binding ImageSource}" Width="40" Height="40" Visibility="{Binding IsMapUnitPresented, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                        <!--Отображение координат каждой ячейки-->
+                                        <!--<TextBlock Text="{Binding X}" VerticalAlignment="Top" HorizontalAlignment="Left" 
+                               FontSize="10" FontWeight="Bold" Foreground="White" />
+                                        <TextBlock Text="{Binding Y}" VerticalAlignment="Top" HorizontalAlignment="Right" 
+                               FontSize="10" FontWeight="Bold" Foreground="White" />-->
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Canvas>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+
+</Window>

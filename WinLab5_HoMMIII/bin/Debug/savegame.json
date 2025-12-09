@@ -1,0 +1,42 @@
+{
+  "PlayerGold": 300,
+  "PlayerWood": 0,
+  "PlayerOre": 0,
+  "HeroMovement": 81,
+  "HeroLevel": 1,
+  "HeroExperience": 0,
+  "HeroX": 11,
+  "HeroY": 14,
+  "MapObjects": [
+    {
+      "Type": "Village",
+      "X": 3,
+      "Y": 9,
+      "IsCaptured": false
+    },
+    {
+      "Type": "Sawmill",
+      "X": 3,
+      "Y": 13,
+      "IsCaptured": false
+    },
+    {
+      "Type": "Village",
+      "X": 6,
+      "Y": 6,
+      "IsCaptured": false
+    },
+    {
+      "Type": "Hero",
+      "X": 11,
+      "Y": 14,
+      "IsCaptured": false
+    },
+    {
+      "Type": "Mine",
+      "X": 13,
+      "Y": 4,
+      "IsCaptured": false
+    }
+  ]
+}

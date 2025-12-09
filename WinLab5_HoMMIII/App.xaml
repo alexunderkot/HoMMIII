@@ -1,0 +1,9 @@
+﻿<Application x:Class="WinLab5_HoMMIII.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:WinLab5_HoMMIII"
+             StartupUri="Views/MenuWindow.xaml">
+    <Application.Resources>
+         
+    </Application.Resources>
+</Application>
